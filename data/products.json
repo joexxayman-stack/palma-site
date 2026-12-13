@@ -1,6 +1,29 @@
 {
   "products": [
     {
+      "name": "ocean breeze handwash",
+      "category": "hand",
+      "price": 60,
+      "compareAtPrice": null,
+      "includes": [],
+      "volume": "500ml",
+      "inStock": true,
+      "featured": false,
+      "photo": "/images/IMG_0319.JPG.jpeg",
+      "photoFit": "fill",
+      "photoPosition": "center",
+      "photoBackground": "site",
+      "photoZoom": 135,
+      "gallery": [],
+      "scent": "ocean breeze",
+      "mood": "Airy",
+      "theme": "sea",
+      "description": "Bring the feeling of an open shoreline to every sink. Ocean Breeze opens with crisp sea air and a burst of bergamot, then settles into soft notes of white musk and sun-warmed driftwood. It's clean, light and endlessly refreshing.\n\nThe gentle, rich lather lifts away dirt without stripping your skin, and leaves your hands soft, hydrated and lightly scented. It's mild enough for frequent use, so it works in the kitchen, the bathroom and the guest powder room.\n\nWash, breathe in, and let the tide carry you away.",
+      "howToUse": "Wet your hands with warm water.\nPump a small amount into your palms.\nRub your hands together for at least 20 seconds to work up a rich lather. Clean the backs of your hands, between your fingers and under your nails.\nRinse well and pat dry.",
+      "ingredients": "Aqua (Water), Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Glycerin, Parfum (Fragrance), Cocamide DEA, Polyquaternium-7, Citric Acid, Aloe Barbadensis Leaf Juice, Tetrasodium EDTA, Phenoxyethanol, Methylchloroisothiazolinone, Methylisothiazolinone, Limonene, Linalool, CI 42090 (Blue colorant).",
+      "notes": "Top: Sea air, bergamot, a touch of lemon zest\nHeart: Marine accord, sea salt, white jasmine\nBase: White musk, driftwood, soft amber"
+    },
+    {
       "name": "showergel bundle",
       "category": "bundle",
       "price": 250,
