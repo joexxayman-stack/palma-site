@@ -58,18 +58,20 @@ STEP 4 — Log in to your admin panel
 
 HOW ORDERS WORK
 ---------------
-Customer adds products to the cart -> fills name, phone and address -> presses
-"Place order" -> sees a confirmation page with an order number.
-At the same moment the full order is sent to your WhatsApp automatically
-(by the free CallMeBot service). You call the customer, deliver, and collect cash.
+Customer presses "Place order" -> sees a confirmation page with an order number.
+Every order is saved and shown on your Orders page:  /admin/orders.html
+(also the "Orders" button at the bottom-left of the admin).
 
-One-time setup for automatic WhatsApp orders:
-  1. Get your CallMeBot key: follow https://www.callmebot.com/blog/free-api-whatsapp-messages/
-     (save their bot number in your contacts and send it: I allow callmebot to send me messages)
-  2. Cloudflare -> Workers & Pages -> palmabodycare -> Settings -> Variables and Secrets
-     -> Add:  Type: Secret   Name: CALLMEBOT_APIKEY   Value: your key  -> Save
-  3. Deployments tab -> on the latest deployment press "..." -> Retry deployment.
-If you change the WhatsApp number in Store settings, get a new CallMeBot key for the new number.
+One-time setup in Cloudflare (free):
+  1. Storage & Databases -> KV -> Create a namespace named  palma-orders
+  2. Workers & Pages -> palmabodycare -> Settings -> Bindings -> Add -> KV namespace
+     Variable name: ORDERS    KV namespace: palma-orders   -> Save
+  3. Settings -> Variables and Secrets -> Add -> Type: Secret
+     Name: ORDERS_PASSWORD    Value: a password you choose for the Orders page -> Save
+  4. Deployments -> on the top deployment press "..." -> Retry deployment
+
+Optional: also get each order on WhatsApp by adding the secret CALLMEBOT_APIKEY
+(see https://www.callmebot.com/blog/free-api-whatsapp-messages/).
 
 PHOTO TIPS
 ----------

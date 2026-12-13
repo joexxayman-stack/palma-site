@@ -1,6 +1,7 @@
-// Receives an order from the checkout page and sends it to the store owner's WhatsApp
-// (via the free CallMeBot service). Runs on Cloudflare Pages Functions.
-// Needs one secret in Cloudflare:  CALLMEBOT_APIKEY
+// Receives an order from the checkout page.
+// 1) Saves it in Cloudflare KV storage (binding name: ORDERS) -> shown on /admin/orders.html
+// 2) Optionally also sends it to the owner's WhatsApp via CallMeBot (secret: CALLMEBOT_APIKEY)
+// Runs on Cloudflare Pages Functions.
 
 const CATEGORY = { shower: 'Shower gel', shampoo: 'Shampoo', hand: 'Hand wash' };
 
@@ -89,19 +90,46 @@ export async function onRequestPost({ request, env }) {
     'Payment: Cash on delivery'
   ].filter((x) => x !== null).join('\n');
 
+  const saved = !!env.ORDERS;
   const phone = String(settings.whatsapp || '').replace(/\D/g, '');
-  if (!env.CALLMEBOT_APIKEY || !phone) {
+  const canWhatsApp = !!(env.CALLMEBOT_APIKEY && phone);
+  if (!saved && !canWhatsApp) {
     return json({ ok: false, error: 'Online ordering is not set up yet. Please contact us.' }, 500);
   }
 
-  try {
-    const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent('+' + phone)}&apikey=${encodeURIComponent(env.CALLMEBOT_APIKEY)}&text=${encodeURIComponent(msg)}`;
-    const r = await fetch(url);
-    const text = await r.text();
-    if (!r.ok || /error|invalid|not activated/i.test(text.slice(0, 500))) throw new Error(text.slice(0, 200));
-  } catch (e) {
-    console.log('Order send failed', order, String(e));
-    return json({ ok: false, error: 'We could not place your order right now. Please try again in a minute.' }, 502);
+  // 1) Save the order (newest first: key starts with a reversed timestamp).
+  if (saved) {
+    const record = {
+      order,
+      createdAt: now.toISOString(),
+      status: 'new',
+      customer,
+      items: lines.map((l) => ({
+        name: l.p.name, qty: l.qty, price: l.p.price, total: l.p.price * l.qty, volume: l.p.volume || '',
+        includes: Array.isArray(l.p.includes) ? l.p.includes.map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean) : []
+      })),
+      subtotal: sub, delivery, total, currency
+    };
+    const key = 'o:' + String(9999999999999 - now.getTime()).padStart(13, '0') + ':' + order;
+    try {
+      await env.ORDERS.put(key, JSON.stringify(record), { metadata: { status: 'new' } });
+    } catch (e) {
+      console.log('Order save failed', order, String(e));
+      if (!canWhatsApp) return json({ ok: false, error: 'We could not place your order right now. Please try again in a minute.' }, 502);
+    }
+  }
+
+  // 2) WhatsApp message (optional). If the order is already saved, a failed message does not fail the order.
+  if (canWhatsApp) {
+    try {
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent('+' + phone)}&apikey=${encodeURIComponent(env.CALLMEBOT_APIKEY)}&text=${encodeURIComponent(msg)}`;
+      const r = await fetch(url);
+      const text = await r.text();
+      if (!r.ok || /error|invalid|not activated/i.test(text.slice(0, 500))) throw new Error(text.slice(0, 200));
+    } catch (e) {
+      console.log('WhatsApp send failed', order, String(e));
+      if (!saved) return json({ ok: false, error: 'We could not place your order right now. Please try again in a minute.' }, 502);
+    }
   }
 
   return json({
