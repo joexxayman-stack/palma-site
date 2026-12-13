@@ -92,6 +92,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   ].filter((x) => x !== null).join('\n');
 
   const saved = !!env.ORDERS;
+  let savedKey = '';
   const phone = String(settings.whatsapp || '').replace(/\D/g, '');
   const canWhatsApp = !!(env.CALLMEBOT_APIKEY && phone);
   if (!saved && !canWhatsApp) {
@@ -113,6 +114,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     };
     const key = 'o:' + String(9999999999999 - now.getTime()).padStart(13, '0') + ':' + order;
     try {
+      savedKey = key;
       await env.ORDERS.put(key, JSON.stringify(record), { metadata: { status: 'new' } });
     } catch (e) {
       console.log('Order save failed', order, String(e));
@@ -121,19 +123,36 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   // Phone notification (ntfy). Short and without the customer's phone or address.
+  // Sent before replying, with one retry; the result is stored on the order for troubleshooting.
   if (env.NTFY_TOPIC) {
     const itemsCount = lines.reduce((n, l) => n + l.qty, 0);
-    const note = fetch('https://ntfy.sh/' + encodeURIComponent(env.NTFY_TOPIC), {
+    const send = () => fetch('https://ntfy.sh/' + encodeURIComponent(env.NTFY_TOPIC), {
       method: 'POST',
       headers: {
         Title: `New order ${order}`,
         Priority: 'high',
         Tags: 'shopping_bags',
-        Click: origin + '/admin/orders.html'
+        Click: origin + '/admin/orders.html',
+        ...(env.NTFY_TOKEN ? { Authorization: 'Bearer ' + env.NTFY_TOKEN } : {})
       },
       body: `${money(total)} - ${itemsCount} item${itemsCount === 1 ? '' : 's'} - ${customer.name}, ${customer.city}\nTap to open your Orders page.`
-    }).catch((e) => console.log('ntfy failed', order, String(e)));
-    if (typeof waitUntil === 'function') waitUntil(note); else await note;
+    });
+    let notify = '';
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const r = await send();
+        notify = r.status + ' ' + (await r.text()).slice(0, 160);
+        if (r.ok) break;
+      } catch (e) { notify = 'error ' + String(e).slice(0, 160); }
+      await new Promise((res) => setTimeout(res, 800));
+    }
+    console.log('ntfy', order, notify);
+    if (saved && savedKey) {
+      try {
+        const rec = await env.ORDERS.get(savedKey, 'json');
+        if (rec) { rec.notify = notify; await env.ORDERS.put(savedKey, JSON.stringify(rec), { metadata: { status: rec.status } }); }
+      } catch (e) { /* ignore */ }
+    }
   }
 
   // 3) WhatsApp message (optional). If the order is already saved, a failed message does not fail the order.
