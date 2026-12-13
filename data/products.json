@@ -1,6 +1,35 @@
 {
   "products": [
     {
+      "name": "the ultimate bath and body bundle",
+      "category": "bundle",
+      "price": 420,
+      "compareAtPrice": 450,
+      "includes": [
+        "ocean breeze handwash",
+        "bloom and petals handwash",
+        "jasmine and neroli bloom showergel",
+        "amber and spiced oud showergel",
+        "sea salt and driftwood showergel"
+      ],
+      "volume": "4000ml",
+      "inStock": true,
+      "featured": false,
+      "photo": "/images/IMG_0357.JPG.jpeg",
+      "photoFit": "fill",
+      "photoPosition": "center",
+      "photoBackground": "site",
+      "photoZoom": 100,
+      "gallery": [],
+      "scent": "",
+      "mood": "fresh",
+      "theme": "rose",
+      "description": "",
+      "howToUse": "",
+      "ingredients": "",
+      "notes": ""
+    },
+    {
       "name": "ocean breeze handwash",
       "category": "hand",
       "price": 75,
