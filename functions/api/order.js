@@ -1,6 +1,7 @@
 // Receives an order from the checkout page.
 // 1) Saves it in Cloudflare KV storage (binding name: ORDERS) -> shown on /admin/orders.html
-// 2) Optionally also sends it to the owner's WhatsApp via CallMeBot (secret: CALLMEBOT_APIKEY)
+// 2) Sends a phone notification through the free ntfy app (secret: NTFY_TOPIC)
+// 3) Optionally also sends it to the owner's WhatsApp via CallMeBot (secret: CALLMEBOT_APIKEY)
 // Runs on Cloudflare Pages Functions.
 
 const CATEGORY = { shower: 'Shower gel', shampoo: 'Shampoo', hand: 'Hand wash' };
@@ -25,7 +26,7 @@ async function readJson(env, origin, path) {
   return r.json();
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: 'Invalid request.' }, 400); }
 
@@ -119,7 +120,23 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // 2) WhatsApp message (optional). If the order is already saved, a failed message does not fail the order.
+  // Phone notification (ntfy). Short and without the customer's phone or address.
+  if (env.NTFY_TOPIC) {
+    const itemsCount = lines.reduce((n, l) => n + l.qty, 0);
+    const note = fetch('https://ntfy.sh/' + encodeURIComponent(env.NTFY_TOPIC), {
+      method: 'POST',
+      headers: {
+        Title: `New order ${order}`,
+        Priority: 'high',
+        Tags: 'shopping_bags',
+        Click: origin + '/admin/orders.html'
+      },
+      body: `${money(total)} - ${itemsCount} item${itemsCount === 1 ? '' : 's'} - ${customer.name}, ${customer.city}\nTap to open your Orders page.`
+    }).catch((e) => console.log('ntfy failed', order, String(e)));
+    if (typeof waitUntil === 'function') waitUntil(note); else await note;
+  }
+
+  // 3) WhatsApp message (optional). If the order is already saved, a failed message does not fail the order.
   if (canWhatsApp) {
     try {
       const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent('+' + phone)}&apikey=${encodeURIComponent(env.CALLMEBOT_APIKEY)}&text=${encodeURIComponent(msg)}`;

@@ -70,6 +70,9 @@ One-time setup in Cloudflare (free):
      Name: ORDERS_PASSWORD    Value: a password you choose for the Orders page -> Save
   4. Deployments -> on the top deployment press "..." -> Retry deployment
 
+Phone notifications: install the free ntfy app and subscribe to your topic name
+(the secret NTFY_TOPIC in Cloudflare). Every new order pops up; tap it to open Orders.
+
 Optional: also get each order on WhatsApp by adding the secret CALLMEBOT_APIKEY
 (see https://www.callmebot.com/blog/free-api-whatsapp-messages/).
 
