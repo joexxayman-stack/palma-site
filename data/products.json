@@ -1,6 +1,32 @@
 {
   "products": [
     {
+      "name": "showergel and hand wash bundle",
+      "category": "bundle",
+      "price": 150,
+      "compareAtPrice": 175,
+      "includes": [
+        "ocean breeze handwash",
+        "sea salt and drift wood showergel"
+      ],
+      "volume": "1500 ml",
+      "inStock": true,
+      "featured": false,
+      "photo": "",
+      "photoFit": "fill",
+      "photoPosition": "center",
+      "photoBackground": "site",
+      "photoZoom": 100,
+      "gallery": [],
+      "scent": "",
+      "mood": "",
+      "theme": "sage",
+      "description": "",
+      "howToUse": "",
+      "ingredients": "",
+      "notes": ""
+    },
+    {
       "name": "the ultimate bath and body bundle",
       "category": "bundle",
       "price": 380,
