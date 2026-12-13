@@ -81,37 +81,62 @@ function photoTag(p, src, lazy = true) {
 
 /* Makes the box around a photo the same colour as the photo's own background,
    by reading the colour at the photo's edges once it has loaded. */
-function edgeColour(img) {
-  // Average colour of the photo's outer edge, or null if the edge is busy (not a plain background).
+function edgeStats(img) {
+  // Colour of the photo's outer edge: average, darkest values (per channel), and
+  // whether the edge is a plain background (not a busy scene).
   try {
-    const c = document.createElement('canvas'); const n = 24; c.width = n; c.height = n;
+    const c = document.createElement('canvas'); const n = 48; c.width = n; c.height = n;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0, n, n);
     const px = g.getImageData(0, 0, n, n).data;
     const pts = [];
-    for (let i = 0; i < n; i++) for (const [x, y] of [[i, 0], [i, n - 1], [0, i], [n - 1, i]]) {
+    for (let i = 0; i < n; i++) for (const [x, y] of [[i, 0], [i, 1], [i, n - 1], [i, n - 2], [0, i], [1, i], [n - 1, i], [n - 2, i]]) {
       const o = (y * n + x) * 4; if (px[o + 3] >= 200) pts.push([px[o], px[o + 1], px[o + 2]]);
     }
     if (!pts.length) return null;
-    const m = [0, 1, 2].map((j) => pts.reduce((a, q) => a + q[j], 0) / pts.length);
-    const v = pts.reduce((a, q) => a + Math.abs(q[0] - m[0]) + Math.abs(q[1] - m[1]) + Math.abs(q[2] - m[2]), 0) / pts.length;
-    return v > 36 ? null : m;
+    const mean = [0, 1, 2].map((j) => pts.reduce((a, q) => a + q[j], 0) / pts.length);
+    const v = pts.reduce((a, q) => a + Math.abs(q[0] - mean[0]) + Math.abs(q[1] - mean[1]) + Math.abs(q[2] - mean[2]), 0) / pts.length;
+    const low = [0, 1, 2].map((j) => { const a = pts.map((q) => q[j]).sort((x, y) => x - y); return a[Math.floor(a.length * 0.03)]; });
+    return { mean, low, plain: v <= 36 };
   } catch (e) { return null; } // photo from another site
 }
 
 function matchPhotoBackground(img) {
-  const m = edgeColour(img); if (!m) return;
+  const st = edgeStats(img); if (!st || !st.plain) return;
   const box = img.closest('.media, .pdp-media, .thumb, .hero-art');
-  if (box) box.style.background = `rgb(${m.map(Math.round).join(', ')})`;
+  if (box) box.style.background = `rgb(${st.mean.map(Math.round).join(', ')})`;
 }
 
-// Website-colour mode: brighten a light studio background to pure white, so that
-// (with multiply blending) it becomes exactly the website's main colour.
+// Website-colour mode: turn the photo's light background (even a soft gradient)
+// into pure white with a per-photo colour curve, so that with multiply blending it
+// becomes exactly the website's colour. Darker colours (the product) are untouched.
+let filterCount = 0;
 function blendIntoSite(img) {
-  const m = edgeColour(img); if (!m) return;
-  const low = Math.min(...m);
-  if (low < 170) return; // dark background: leave the photo as it is
-  img.style.filter = `brightness(${Math.min(1.4, 255 / low).toFixed(3)})`;
+  const st = edgeStats(img); if (!st || !st.plain) return;
+  if (Math.min(...st.low) < 170) return; // dark background: leave the photo as it is
+  let svg = document.getElementById('photo-filters');
+  if (!svg) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'photo-filters'; svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    document.body.appendChild(svg);
+  }
+  const table = (low) => {
+    const end = Math.max(0.5, (low - 4) / 255);    // background edge -> white
+    const start = Math.max(0.4, end - 0.12);       // below this, colours unchanged
+    const vals = [];
+    for (let k = 0; k <= 32; k++) {
+      const x = k / 32;
+      vals.push((x <= start ? x : x >= end ? 1 : start + (x - start) * (1 - start) / (end - start)).toFixed(4));
+    }
+    return vals.join(' ');
+  };
+  const id = 'pf' + (++filterCount);
+  const f = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+  f.id = id; f.setAttribute('color-interpolation-filters', 'sRGB');
+  f.innerHTML = `<feComponentTransfer><feFuncR type="table" tableValues="${table(st.low[0])}"/><feFuncG type="table" tableValues="${table(st.low[1])}"/><feFuncB type="table" tableValues="${table(st.low[2])}"/></feComponentTransfer>`;
+  svg.appendChild(f);
+  img.style.filter = `url(#${id})`;
 }
 
 document.addEventListener('load', (e) => {
