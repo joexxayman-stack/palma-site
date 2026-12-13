@@ -126,14 +126,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // Sent before replying, with one retry; the result is stored on the order for troubleshooting.
   if (env.NTFY_TOPIC) {
     const itemsCount = lines.reduce((n, l) => n + l.qty, 0);
-    const send = () => fetch('https://ntfy.sh/' + encodeURIComponent(env.NTFY_TOPIC), {
+    const send = () => fetch('https://ntfy.sh/' + encodeURIComponent(String(env.NTFY_TOPIC).trim()), {
       method: 'POST',
       headers: {
         Title: `New order ${order}`,
         Priority: 'high',
         Tags: 'shopping_bags',
         Click: origin + '/admin/orders.html',
-        ...(env.NTFY_TOKEN ? { Authorization: 'Bearer ' + env.NTFY_TOKEN } : {})
+        ...(String(env.NTFY_TOKEN || '').trim() ? { Authorization: 'Bearer ' + String(env.NTFY_TOKEN).trim().replace(/^Bearer\s+/i, '') } : {})
       },
       body: `${money(total)} - ${itemsCount} item${itemsCount === 1 ? '' : 's'} - ${customer.name}, ${customer.city}\nTap to open your Orders page.`
     });
