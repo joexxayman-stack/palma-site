@@ -146,7 +146,7 @@
         </div>
         <div>
           <p class="label">Items</p>
-          <ul>${(o.items || []).map((i) => `<li>${i.qty} × ${esc(i.name)}${i.volume ? ' (' + esc(i.volume) + ')' : ''} — ${money(i.total, o.currency)}${i.includes && i.includes.length ? `<span class="inc">includes: ${esc(i.includes.join(', '))}</span>` : ''}</li>`).join('')}</ul>
+          <ul>${(o.items || []).map((i) => `<li>${i.qty} × ${esc(i.name)}${i.volume ? ' (' + esc(i.volume) + ')' : ''} — ${money(i.total, o.currency)}${i.choices && i.choices.length ? `<span class="inc"><b>Scents:</b> ${esc(i.choices.join(', '))}</span>` : i.includes && i.includes.length ? `<span class="inc">includes: ${esc(i.includes.join(', '))}</span>` : ''}</li>`).join('')}</ul>
           <p class="tot">Subtotal ${money(o.subtotal, o.currency)} · Delivery ${o.delivery > 0 ? money(o.delivery, o.currency) : 'Free'}<br><b>Total ${money(o.total, o.currency)}</b> · cash on delivery</p>
         </div>
         <div class="side">

@@ -45,7 +45,7 @@ function normalizeProducts(list) {
   return (list || []).filter((p) => p && p.name && CATEGORIES[p.category]).map((p) => {
     let id = slug(p.name); seen[id] = (seen[id] || 0) + 1; if (seen[id] > 1) id += '-' + seen[id];
     const t = theme(p.theme);
-    return { ...p, id, color: t.color, bg: t.bg, price: Number(p.price) || 0, compareAt: Number(p.compareAtPrice) || 0, includes: (p.includes || []).map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean), inStock: p.inStock !== false, gallery: (p.gallery || []).map((g) => (typeof g === 'string' ? g : g && g.image)).filter(Boolean) };
+    return { ...p, id, color: t.color, bg: t.bg, price: Number(p.price) || 0, compareAt: Number(p.compareAtPrice) || 0, choices: (p.choices || []).filter((g) => g && (g.label || g.category)).map((g) => ({ label: String(g.label || 'Scent'), category: g.category || 'any', count: Math.min(10, Math.max(1, parseInt(g.count, 10) || 1)) })), includes: (p.includes || []).map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean), inStock: p.inStock !== false, gallery: (p.gallery || []).map((g) => (typeof g === 'string' ? g : g && g.image)).filter(Boolean) };
   });
 }
 
@@ -160,6 +160,12 @@ function priceHtml(p) {
 }
 const saveBadge = (p) => (p.compareAt > p.price && p.price > 0 ? `<span class="save">Save ${money(p.compareAt - p.price)}</span>` : '');
 
+// Products a customer can pick from for a bundle's "choose your scents" slot.
+const choiceOptions = (group) => PRODUCTS.filter((x) => x.inStock && x.category !== 'bundle' && (group.category === 'any' || x.category === group.category));
+const choiceName = (x) => (x.scent && x.scent.trim()) || x.name;
+const lineKey = (id, choices) => id + (choices && choices.length ? '|' + choices.join(',') : '');
+const choiceNames = (ids) => (ids || []).map((id) => { const x = findProduct(id); return x ? choiceName(x) : null; }).filter(Boolean);
+
 function card(p) {
   return `<article class="card">
     <a class="media" href="${productUrl(p)}" style="background:${boxBg(p)}" aria-label="${esc(p.name)}">${visual(p)}${saveBadge(p)}</a>
@@ -167,25 +173,31 @@ function card(p) {
       <div><p class="type">${TYPE_LABEL[p.category] || ''}</p><h3><a href="${productUrl(p)}">${esc(p.name)}</a></h3>${p.includes.length ? `<p class="size">Includes ${p.includes.length} item${p.includes.length === 1 ? '' : 's'}</p>` : p.volume ? `<p class="size">${esc(p.volume)}</p>` : ''}</div>
       <p class="price">${priceHtml(p)}</p>
     </div>
-    ${p.inStock ? `<button class="btn ghost" data-add="${p.id}">Add to cart</button>` : `<button class="btn ghost" disabled>Sold out</button>`}
+    ${!p.inStock ? `<button class="btn ghost" disabled>Sold out</button>` : p.choices.length ? `<a class="btn ghost" href="${productUrl(p)}">Choose scents</a>` : `<button class="btn ghost" data-add="${p.id}">Add to cart</button>`}
   </article>`;
 }
 
 /* ---------- cart (saved in the visitor's browser) ---------- */
 const CART_KEY = 'palma-cart';
 function getCart() {
-  try { return (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((l) => { const p = findProduct(l.id); return p && p.inStock; }); } catch { return []; }
+  try {
+    return (JSON.parse(localStorage.getItem(CART_KEY)) || []).filter((l) => {
+      const p = findProduct(l.id); if (!p || !p.inStock) return false;
+      const need = p.choices.reduce((n, g) => n + g.count, 0);
+      return need === 0 ? !(l.choices && l.choices.length) : Array.isArray(l.choices) && l.choices.length === need && l.choices.every((id) => findProduct(id));
+    }).map((l) => ({ ...l, key: lineKey(l.id, l.choices) }));
+  } catch { return []; }
 }
-function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch {} updateBadge(); }
-function addToCart(id, qty = 1) {
-  const c = getCart(); const l = c.find((x) => x.id === id);
-  if (l) l.qty += qty; else c.push({ id, qty });
+function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c.map(({ key, ...l }) => l))); } catch {} updateBadge(); }
+function addToCart(id, qty = 1, choices = []) {
+  const c = getCart(); const key = lineKey(id, choices); const l = c.find((x) => x.key === key);
+  if (l) l.qty += qty; else c.push(choices.length ? { id, qty, choices, key } : { id, qty, key });
   saveCart(c);
   toast('Added to cart', true);
 }
-function setQty(id, qty) {
+function setQty(key, qty) {
   let c = getCart();
-  c = qty <= 0 ? c.filter((x) => x.id !== id) : c.map((x) => (x.id === id ? { ...x, qty } : x));
+  c = qty <= 0 ? c.filter((x) => x.key !== key) : c.map((x) => (x.key === key ? { ...x, qty } : x));
   saveCart(c);
 }
 const cartCount = () => getCart().reduce((n, l) => n + l.qty, 0);
@@ -360,8 +372,12 @@ function initProduct() {
         <h1>${esc(p.name)}</h1>
       </div>
       <p class="pdp-price">${priceHtml(p)} ${p.volume ? `<span>· ${esc(p.volume)}</span>` : ''} ${saveBadge(p)}</p>
-      ${p.includes.length ? `<div class="includes"><p class="eyebrow">What's inside</p><ul>${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${p.includes.length && !p.choices.length ? `<div class="includes"><p class="eyebrow">What's inside</p><ul>${p.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${p.description ? `<p class="lead" style="white-space:pre-line">${esc(p.description)}</p>` : ''}
+      ${p.inStock && p.choices.length ? `<div class="pickers" id="pickers"><p class="eyebrow">Choose your scents</p>${p.choices.map((g, gi) => Array.from({ length: g.count }, (_, k) => {
+        const opts = choiceOptions(g); const id = `pick-${gi}-${k}`;
+        return `<div class="field"><label for="${id}">${esc(g.label)}${g.count > 1 ? ' ' + (k + 1) : ''}</label><select id="${id}" data-pick required><option value="">Choose a scent…</option>${opts.map((x) => `<option value="${x.id}">${esc(choiceName(x))}</option>`).join('')}</select></div>`;
+      }).join('')).join('')}<p class="order-error" id="pick-error" role="alert" hidden>Please choose all the scents first.</p></div>` : ''}
       ${p.inStock ? `<div class="buy">
         <div class="qty"><button id="q-minus" aria-label="Decrease quantity">−</button><span id="q" aria-live="polite">1</span><button id="q-plus" aria-label="Increase quantity">+</button></div>
         <button class="btn" id="add">Add to cart</button>
@@ -378,7 +394,15 @@ function initProduct() {
   if (p.inStock) {
     $('#q-minus').onclick = () => { qty = Math.max(1, qty - 1); $('#q').textContent = qty; };
     $('#q-plus').onclick = () => { qty += 1; $('#q').textContent = qty; };
-    $('#add').onclick = () => addToCart(p.id, qty);
+    $('#add').onclick = () => {
+      const picks = [...document.querySelectorAll('[data-pick]')].map((el) => el.value);
+      if (picks.some((v) => !v)) { $('#pick-error').hidden = false; document.querySelector('[data-pick]:invalid, [data-pick]')?.focus(); return; }
+      if ($('#pick-error')) $('#pick-error').hidden = true;
+      addToCart(p.id, qty, picks);
+    };
+    document.querySelectorAll('[data-pick]').forEach((el) => el.addEventListener('change', () => {
+      if ([...document.querySelectorAll('[data-pick]')].every((x) => x.value) && $('#pick-error')) $('#pick-error').hidden = true;
+    }));
   }
   document.querySelectorAll('.tab').forEach((t, i) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x === t));
@@ -411,10 +435,10 @@ function initCheckout() {
       const p = findProduct(l.id);
       return `<div class="line">
         <a class="thumb" href="${productUrl(p)}" style="background:${boxBg(p)}" aria-label="${esc(p.name)}">${visual(p, 40, 64)}</a>
-        <div class="meta"><b>${esc(p.name)}</b><small>${money(p.price)}${p.volume ? ' · ' + esc(p.volume) : ''}</small></div>
+        <div class="meta"><b>${esc(p.name)}</b><small>${money(p.price)}${p.volume ? ' · ' + esc(p.volume) : ''}</small>${l.choices && l.choices.length ? `<small class="picked">Scents: ${esc(choiceNames(l.choices).join(', '))}</small>` : ''}</div>
         <div class="end">
-          <div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Decrease ${esc(p.name)}">−</button><span>${l.qty}</span><button data-q="${p.id}" data-d="1" aria-label="Increase ${esc(p.name)}">+</button></div>
-          <button class="link-btn" data-rm="${p.id}">Remove</button>
+          <div class="qty"><button data-q="${esc(l.key)}" data-d="-1" aria-label="Decrease ${esc(p.name)}">−</button><span>${l.qty}</span><button data-q="${esc(l.key)}" data-d="1" aria-label="Increase ${esc(p.name)}">+</button></div>
+          <button class="link-btn" data-rm="${esc(l.key)}">Remove</button>
         </div>
       </div>`;
     }).join('');
@@ -425,7 +449,7 @@ function initCheckout() {
 
   $('#lines').addEventListener('click', (e) => {
     const q = e.target.closest('[data-q]'), rm = e.target.closest('[data-rm]');
-    if (q) { const l = getCart().find((x) => x.id === q.dataset.q); setQty(l.id, l.qty + Number(q.dataset.d)); draw(); }
+    if (q) { const l = getCart().find((x) => x.key === q.dataset.q); if (l) setQty(l.key, l.qty + Number(q.dataset.d)); draw(); }
     if (rm) { setQty(rm.dataset.rm, 0); draw(); }
   });
 
@@ -440,7 +464,7 @@ function initCheckout() {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           customer: { name: f.get('name'), phone: f.get('phone'), city: f.get('city'), address: f.get('address'), notes: f.get('notes') },
-          items: cart, website: f.get('website')
+          items: cart.map(({ id, qty, choices }) => ({ id, qty, choices: choices || [] })), website: f.get('website')
         })
       });
       const data = await res.json().catch(() => ({}));

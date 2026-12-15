@@ -37,6 +37,24 @@ collections:
                   - { label: Shampoo, value: shampoo }
               - { name: price, label: Price (EGP), widget: number, value_type: int, min: 0, default: 0, hint: "Leave 0 to show 'Price soon'" }
               - { name: compareAtPrice, label: Original price (EGP), widget: number, value_type: int, min: 0, required: false, hint: "Optional. If higher than the price, it is shown crossed out with a 'Save' badge — great for bundles and offers." }
+              - name: choices
+                label: Customer chooses scents (for bundles)
+                widget: list
+                required: false
+                summary: "{{count}} × {{label}}"
+                hint: "Optional. E.g. Label: Shower gel, From: Shower gels, How many: 2 = the customer picks 2 shower gel scents. Leave empty for a fixed bundle."
+                fields:
+                  - { name: label, label: Label, widget: string, default: Shower gel }
+                  - name: category
+                    label: Choose from
+                    widget: select
+                    default: shower
+                    options:
+                      - { label: Shower gels, value: shower }
+                      - { label: Hand washes, value: hand }
+                      - { label: Shampoos, value: shampoo }
+                      - { label: Any product, value: any }
+                  - { name: count, label: How many, widget: number, value_type: int, min: 1, max: 10, default: 1 }
               - name: includes
                 label: What's inside (for bundles)
                 widget: list

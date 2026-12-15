@@ -61,7 +61,25 @@ export async function onRequestPost({ request, env, waitUntil }) {
   for (const item of (Array.isArray(body.items) ? body.items : []).slice(0, 40)) {
     const p = catalog.find((x) => x.id === String(item.id));
     const qty = Math.min(99, Math.max(1, parseInt(item.qty, 10) || 0));
-    if (p && p.inStock && qty) lines.push({ p, qty });
+    if (!p || !p.inStock || !qty) continue;
+    // Bundles where the customer chooses the scents: check every choice is a real, in-stock product of the right category.
+    const groups = (Array.isArray(p.choices) ? p.choices : []).filter((g) => g && (g.label || g.category))
+      .map((g) => ({ category: g.category || 'any', count: Math.min(10, Math.max(1, parseInt(g.count, 10) || 1)) }));
+    let chosen = [];
+    if (groups.length) {
+      const picks = Array.isArray(item.choices) ? item.choices.map(String) : [];
+      const need = groups.reduce((n, g) => n + g.count, 0);
+      if (picks.length !== need) return json({ ok: false, error: `Please choose all the scents for ${p.name}.` }, 400);
+      let i = 0;
+      for (const g of groups) for (let k = 0; k < g.count; k++, i++) {
+        const c = catalog.find((x) => x.id === picks[i]);
+        if (!c || !c.inStock || c.category === 'bundle' || (g.category !== 'any' && c.category !== g.category)) {
+          return json({ ok: false, error: `One of the scents you chose for ${p.name} is no longer available. Please choose again.` }, 400);
+        }
+        chosen.push((c.scent && String(c.scent).trim()) || c.name);
+      }
+    }
+    lines.push({ p, qty, chosen });
   }
   if (!lines.length) return json({ ok: false, error: 'Your cart is empty or the products are no longer available.' }, 400);
 
@@ -83,7 +101,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     customer.notes ? `Notes: ${customer.notes}` : null,
     '',
     'Items:',
-    ...lines.map((l) => `• ${l.qty} × ${l.p.name}${l.p.volume ? ' (' + l.p.volume + ')' : ''} — ${money(l.p.price * l.qty)}` + (Array.isArray(l.p.includes) && l.p.includes.length ? '\n   includes: ' + l.p.includes.map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean).join(', ') : '')),
+    ...lines.map((l) => `• ${l.qty} × ${l.p.name}${l.p.volume ? ' (' + l.p.volume + ')' : ''} — ${money(l.p.price * l.qty)}` + (l.chosen.length ? '\n   scents: ' + l.chosen.join(', ') : Array.isArray(l.p.includes) && l.p.includes.length ? '\n   includes: ' + l.p.includes.map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean).join(', ') : '')),
     '',
     `Subtotal: ${money(sub)}`,
     `Delivery: ${delivery > 0 ? money(delivery) : 'Free'}`,
@@ -107,7 +125,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       status: 'new',
       customer,
       items: lines.map((l) => ({
-        name: l.p.name, qty: l.qty, price: l.p.price, total: l.p.price * l.qty, volume: l.p.volume || '',
+        name: l.p.name, qty: l.qty, price: l.p.price, total: l.p.price * l.qty, volume: l.p.volume || '', choices: l.chosen,
         includes: Array.isArray(l.p.includes) ? l.p.includes.map((x) => (typeof x === 'string' ? x : x && x.item)).filter(Boolean) : []
       })),
       subtotal: sub, delivery, total, currency
@@ -171,7 +189,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   return json({
     ok: true,
     order,
-    summary: { items: lines.map((l) => ({ name: l.p.name, qty: l.qty, total: l.p.price * l.qty })), subtotal: sub, delivery, total, currency }
+    summary: { items: lines.map((l) => ({ name: l.p.name + (l.chosen.length ? ' (' + l.chosen.join(', ') + ')' : ''), qty: l.qty, total: l.p.price * l.qty })), subtotal: sub, delivery, total, currency }
   });
 }
 
