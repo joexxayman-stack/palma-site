@@ -69,6 +69,11 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
 .cat-card .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .cat-card .row span:first-child{font-family:var(--display);font-size:28px;font-weight:700}
 .cat-card .row span:last-child{font-size:15px;font-weight:600}
+/* category box with a photo: photo fills the box, name sits on a soft dark band at the bottom */
+.cat-card.has-photo{position:relative;overflow:hidden;padding:0;justify-content:flex-end;background:var(--ink)}
+.cat-card.has-photo .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.cat-card.has-photo:hover .photo{transform:scale(1.04)}
+.cat-card.has-photo .row{position:relative;padding:48px 24px 22px;color:#fff;background:linear-gradient(to top,rgba(10,24,17,.78),rgba(10,24,17,0))}
 
 .scent{border-radius:28px;padding:clamp(28px,4vw,48px);min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
 .scent h3{font-size:clamp(36px,4vw,48px)}

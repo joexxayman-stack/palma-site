@@ -160,6 +160,16 @@ collections:
               - { label: Bottom, value: bottom }
               - { label: Left, value: left }
               - { label: Right, value: right }
+          - name: categoryImages
+            label: Home – category photos
+            widget: object
+            required: false
+            hint: "Photos for the Shop by category boxes. Leave one empty to keep the drawn bottle. Square or portrait photos work best."
+            fields:
+              - { name: shower, label: Shower gels photo, widget: image, required: false }
+              - { name: hand, label: Hand washes photo, widget: image, required: false }
+              - { name: bundle, label: Bundles photo, widget: image, required: false }
+              - { name: shampoo, label: Shampoos photo, widget: image, required: false }
           - { name: storyTitle, label: Our story – title, widget: string, required: false }
           - { name: storyText, label: Our story – text, widget: text, required: false }
           - { name: instagram, label: Instagram link, widget: string, required: false }

@@ -285,6 +285,10 @@ function initHome() {
 
   $('#cats').innerHTML = Object.entries(CATEGORIES).map(([id, label]) => {
     const p = PRODUCTS.find((x) => x.category === id) || { ...THEMES.sage, scent: '' };
+    const img = (CONFIG.categoryImages || {})[id];
+    if (img) {
+      return `<a class="cat-card has-photo" href="shop.html?cat=${id}"><img class="photo" src="${esc(img)}" alt="" loading="lazy"><div class="row"><span>${label}</span><span>Shop →</span></div></a>`;
+    }
     return `<a class="cat-card" href="shop.html?cat=${id}" style="background:${p.bg}"><div class="art">${visual({ ...p, photo: '' }, 96, 190)}</div><div class="row"><span>${label}</span><span>Shop →</span></div></a>`;
   }).join('');
 
