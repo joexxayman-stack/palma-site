@@ -174,7 +174,7 @@ collections:
             label: Home – reel video (MP4)
             widget: file
             required: false
-            hint: "Upload your reel as an MP4 file, under 25 MB (vertical 9:16 looks best). Plays silently on loop; visitors can tap Sound on. Leave empty to use an Instagram link instead, or to hide the section."
+            hint: "Upload your reel as an MP4 file, under 25 MB (horizontal 16:9 looks best, like your big photo). Plays silently on loop; visitors can tap Sound on. Leave empty to use an Instagram link instead, or to hide the section."
           - { name: reelInstagram, label: Home – or Instagram reel link, widget: string, required: false, hint: "Paste a reel link like https://www.instagram.com/reel/ABC123/ (used only if no video file is uploaded)" }
           - { name: reelPoster, label: Home – reel cover photo (optional), widget: image, required: false, hint: "Shown before the video starts" }
           - { name: reelEyebrow, label: Home – reel small line, widget: string, required: false, default: Watch }
