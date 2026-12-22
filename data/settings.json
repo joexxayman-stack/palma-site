@@ -21,7 +21,7 @@
     "bundle": "/images/WhatsApp Image 2026-12-22 at 3.11.38 AM.jpeg",
     "shampoo": ""
   },
-  "reelVideo": "/images/palma-circle-glow.mp4",
+  "reelVideo": "/images/palma-reel-wide.mp4",
   "reelInstagram": "",
   "reelPoster": "",
   "reelEyebrow": "Watch",
@@ -45,5 +45,6 @@
       "text": "Deep, warm and comforting — an evening ritual in a bottle.",
       "theme": "amber"
     }
-  ]
+  ],
+  "reelFocus": "center"
 }
