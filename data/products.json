@@ -5,13 +5,7 @@
       "category": "bundle",
       "price": 120,
       "compareAtPrice": 150,
-      "choices": [
-        {
-          "label": "Shower gel",
-          "category": "shower",
-          "count": 1
-        }
-      ],
+      "choices": [],
       "includes": [
         "ocean breeze handwash",
         "bloom and petals handwash"
