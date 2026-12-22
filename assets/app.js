@@ -276,15 +276,15 @@ function renderReel() {
   if (video) {
     if (frame.dataset.src === video) return; // keep playing while the preview redraws
     frame.dataset.src = video;
-    frame.innerHTML = `<video src="${esc(video)}" ${CONFIG.reelPoster ? `poster="${esc(CONFIG.reelPoster)}"` : ''} autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Palma video"></video>`;
-    const v = frame.querySelector('video');
+    frame.innerHTML = `<video class="reel-bg" src="${esc(video)}" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <video class="reel-main" src="${esc(video)}" ${CONFIG.reelPoster ? `poster="${esc(CONFIG.reelPoster)}"` : ''} autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Palma video"></video>`;
+    const v = frame.querySelector('.reel-main'), bg = frame.querySelector('.reel-bg');
     // Start playing straight away. Browsers allow this without asking only when the video is muted.
     // If a phone still blocks it (e.g. battery saver), start on the first touch or scroll.
-    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
-    // The box takes the video's own shape, so the whole video fits with nothing cut off.
-    const fit = () => { if (v.videoWidth) { frame.style.setProperty('--r', (v.videoWidth / v.videoHeight).toFixed(4)); frame.classList.toggle('is-tall', v.videoHeight > v.videoWidth); } };
-    v.addEventListener('loadedmetadata', fit); fit();
-    const kick = () => v.play().catch(() => {});
+    [v, bg].forEach((x) => { x.muted = true; x.defaultMuted = true; x.setAttribute('muted', ''); });
+    // Keep the blurred background in step with the main video.
+    v.addEventListener('timeupdate', () => { if (Math.abs(bg.currentTime - v.currentTime) > 0.3) bg.currentTime = v.currentTime; });
+    const kick = () => { v.play().catch(() => {}); bg.play().catch(() => {}); };
     kick(); v.addEventListener('loadeddata', kick, { once: true });
     const onFirst = () => { kick(); ['touchstart', 'scroll', 'click', 'keydown'].forEach((ev) => window.removeEventListener(ev, onFirst)); };
     ['touchstart', 'scroll', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, onFirst, { passive: true }));
