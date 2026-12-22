@@ -236,6 +236,10 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
   .filters .pills::-webkit-scrollbar,.scent-row .pills::-webkit-scrollbar{display:none}
   .pill{flex:0 0 auto;white-space:nowrap}
   .cat-card{min-height:260px;padding:24px}
+  /* category photos on phones: the box takes the photo's own shape, so nothing is cut off */
+  .cat-card.has-photo{min-height:0;padding:0;aspect-ratio:var(--ratio,16/9);border-radius:20px}
+  .cat-card.has-photo .row{padding:32px 18px 14px}
+  .cat-card.has-photo .row span:first-child{font-size:22px}
 }
 
 .pickers{background:var(--white);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
