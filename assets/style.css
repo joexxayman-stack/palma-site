@@ -206,6 +206,15 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
 .includes{background:var(--white);border-radius:16px;padding:18px 20px}
 .includes ul{margin:10px 0 0;padding-left:20px;line-height:1.9;font-size:16px;color:var(--body)}
 
+/* home reel */
+.reel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:64px}
+.reel[hidden]{display:none}
+.reel-copy{flex:0 1 460px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.reel-copy h2{font-size:clamp(32px,4vw,48px)}
+.reel-frame{flex:0 1 360px;width:360px;max-width:100%;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--ink);position:relative;box-shadow:0 18px 40px rgba(20,32,26,.18)}
+.reel-frame video,.reel-frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.reel-sound{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:999px;border:none;background:rgba(15,36,27,.75);color:#fff;font:600 14px var(--text);cursor:pointer}
+
 /* ---------- Phones: photos keep their real shape, products two per row ---------- */
 @media (max-width:700px){
   .wrap{padding-left:16px;padding-right:16px}
@@ -236,6 +245,8 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
   .filters .pills::-webkit-scrollbar,.scent-row .pills::-webkit-scrollbar{display:none}
   .pill{flex:0 0 auto;white-space:nowrap}
   .cat-card{min-height:260px;padding:24px}
+  .reel{gap:24px}
+  .reel-frame{flex:1 1 100%;width:100%;max-width:420px;margin:0 auto;border-radius:22px}
   /* category photos on phones: the box takes the photo's own shape, so nothing is cut off */
   .cat-card.has-photo{min-height:0;padding:0;aspect-ratio:var(--ratio,16/9);border-radius:20px}
   .cat-card.has-photo .row{padding:32px 18px 14px}

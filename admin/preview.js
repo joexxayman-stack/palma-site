@@ -24,6 +24,7 @@
       });
     } else {
       data.heroImage = assetUrl(ga, data.heroImage);
+      data.reelVideo = assetUrl(ga, data.reelVideo); data.reelPoster = assetUrl(ga, data.reelPoster);
       if (data.categoryImages) Object.keys(data.categoryImages).forEach((k) => { data.categoryImages[k] = assetUrl(ga, data.categoryImages[k]); });
     }
     return data;

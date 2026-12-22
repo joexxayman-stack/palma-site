@@ -263,6 +263,31 @@ document.addEventListener('click', (e) => {
 const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
 
 /* ---------- pages ---------- */
+// Home page reel: an uploaded video file, or an Instagram reel link.
+function renderReel() {
+  const box = $('#reel'), frame = $('#reel-frame'); if (!box) return;
+  const video = CONFIG.reelVideo, insta = String(CONFIG.reelInstagram || '').trim();
+  const instaMatch = insta.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/i);
+  if (!video && !instaMatch) { box.hidden = true; frame.innerHTML = ''; return; }
+  box.hidden = false;
+  setText('reel-eyebrow', CONFIG.reelEyebrow);
+  setText('reel-title', CONFIG.reelTitle);
+  const t = $('#reel-text'); t.textContent = CONFIG.reelText || ''; t.hidden = !CONFIG.reelText;
+  if (video) {
+    if (frame.dataset.src === video) return; // keep playing while the preview redraws
+    frame.dataset.src = video;
+    frame.innerHTML = `<video src="${esc(video)}" ${CONFIG.reelPoster ? `poster="${esc(CONFIG.reelPoster)}"` : ''} autoplay muted loop playsinline preload="metadata"></video>
+      <button class="reel-sound" type="button" aria-label="Turn sound on">Sound on</button>`;
+    const v = frame.querySelector('video'), b = frame.querySelector('.reel-sound');
+    b.onclick = () => { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); b.textContent = v.muted ? 'Sound on' : 'Sound off'; b.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); };
+  } else {
+    const url = `https://www.instagram.com/${instaMatch[1].startsWith('reel') ? 'reel' : instaMatch[1]}/${instaMatch[2]}/`;
+    if (frame.dataset.src === url) return;
+    frame.dataset.src = url;
+    frame.innerHTML = `<iframe src="${url}embed/" title="Instagram reel" loading="lazy" allowfullscreen scrolling="no" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
+  }
+}
+
 function initHome() {
   setText('hero-eyebrow', CONFIG.heroEyebrow);
   setText('hero-title', CONFIG.heroTitle);
@@ -270,6 +295,7 @@ function initHome() {
   setText('story-title', CONFIG.storyTitle);
   setText('story-text', CONFIG.storyText);
   $('#wa-band').href = `https://wa.me/${waNumber()}`;
+  renderReel();
 
   const art = $('#hero-art');
   art.classList.toggle('has-photo', !!CONFIG.heroImage);
