@@ -214,7 +214,6 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
 .reel-copy h2{font-size:clamp(32px,4vw,48px)}
 .reel-frame{flex:1 1 520px;min-width:0;max-width:100%;aspect-ratio:16/9;border-radius:32px;overflow:hidden;background:var(--ink);position:relative}
 .reel-frame video,.reel-frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
-.reel-sound{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 16px;border-radius:999px;border:none;background:rgba(15,36,27,.75);color:#fff;font:600 14px var(--text);cursor:pointer}
 
 /* ---------- Phones: photos keep their real shape, products two per row ---------- */
 @media (max-width:700px){
@@ -257,3 +256,5 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-1px;margin:0}
 .pickers{background:var(--white);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .pickers .field select{appearance:auto}
 .line .meta .picked{display:block;margin-top:2px}
+
+.reel-frame video{pointer-events:none}
