@@ -279,6 +279,14 @@ function renderReel() {
     frame.innerHTML = `<video src="${esc(video)}" ${CONFIG.reelPoster ? `poster="${esc(CONFIG.reelPoster)}"` : ''} autoplay muted loop playsinline preload="metadata"></video>
       <button class="reel-sound" type="button" aria-label="Turn sound on">Sound on</button>`;
     const v = frame.querySelector('video'), b = frame.querySelector('.reel-sound');
+    // Start playing straight away. Browsers allow this without asking only when the video is muted.
+    // If a phone still blocks it (e.g. battery saver), start on the first touch or scroll.
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+    const kick = () => v.play().catch(() => {});
+    kick(); v.addEventListener('loadeddata', kick, { once: true });
+    const onFirst = () => { kick(); ['touchstart', 'scroll', 'click', 'keydown'].forEach((ev) => window.removeEventListener(ev, onFirst)); };
+    ['touchstart', 'scroll', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, onFirst, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
     b.onclick = () => { v.muted = !v.muted; if (!v.muted) v.play().catch(() => {}); b.textContent = v.muted ? 'Sound on' : 'Sound off'; b.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); };
   } else {
     const url = `https://www.instagram.com/${instaMatch[1].startsWith('reel') ? 'reel' : instaMatch[1]}/${instaMatch[2]}/`;
