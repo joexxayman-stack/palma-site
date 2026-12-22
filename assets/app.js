@@ -281,6 +281,9 @@ function renderReel() {
     // Start playing straight away. Browsers allow this without asking only when the video is muted.
     // If a phone still blocks it (e.g. battery saver), start on the first touch or scroll.
     v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+    // The box takes the video's own shape, so the whole video fits with nothing cut off.
+    const fit = () => { if (v.videoWidth) { frame.style.setProperty('--r', (v.videoWidth / v.videoHeight).toFixed(4)); frame.classList.toggle('is-tall', v.videoHeight > v.videoWidth); } };
+    v.addEventListener('loadedmetadata', fit); fit();
     const kick = () => v.play().catch(() => {});
     kick(); v.addEventListener('loadeddata', kick, { once: true });
     const onFirst = () => { kick(); ['touchstart', 'scroll', 'click', 'keydown'].forEach((ev) => window.removeEventListener(ev, onFirst)); };
