@@ -1,10 +1,44 @@
 {
   "products": [
     {
+      "name": "the duo bundle",
+      "category": "bundle",
+      "price": 120,
+      "compareAtPrice": 150,
+      "choices": [
+        {
+          "label": "Shower gel",
+          "category": "shower",
+          "count": 1
+        }
+      ],
+      "includes": [
+        "ocean breeze handwash",
+        "bloom and petals handwash"
+      ],
+      "volume": "500ml",
+      "inStock": true,
+      "featured": false,
+      "photo": "/images/WhatsApp Image 2026-12-22 at 2.54.28 AM.jpeg",
+      "photoFit": "fill",
+      "photoPosition": "center",
+      "photoBackground": "site",
+      "photoZoom": 100,
+      "gallery": [],
+      "scent": "mixed coastal and floral essence",
+      "mood": "fresh / airy",
+      "theme": "sea",
+      "description": "Two moods, one beautiful ritual. The Palma Hand Wash Duo pairs our soft floral and fresh marine scents, so every wash feels like a small escape.",
+      "howToUse": "Wet your hands with lukewarm water.\nApply one to two pumps of Palma Hand Wash.\nLather for at least 20 seconds, including between your fingers, the backs of your hands and under your nails.\nRinse thoroughly and pat dry with a clean tow",
+      "ingredients": "Aqua (Water), Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Glycerin, Parfum (Fragrance), Coco-Glucoside, Polyquaternium-7, Citric Acid, Sodium Benzoate, Potassium Sorbate, Tetrasodium EDTA, CI 16035 (colour)",
+      "notes": "Bloom & Petals (soft, floral, romantic)\n\nTop: Pink peony, bergamot\nHeart: Rose petals, jasmine\nBase: White musk, soft woods\n\nOcean Breeze (fresh, crisp, clean)\n\nTop: Sea salt, lemon zest\nHeart: Marine accord, lavender\nBase: Driftwood, light musk"
+    },
+    {
       "name": "the ultimate bath and body bundle",
       "category": "bundle",
       "price": 380,
       "compareAtPrice": 450,
+      "choices": [],
       "includes": [
         "ocean breeze handwash",
         "bloom and petals handwash",
@@ -34,6 +68,7 @@
       "category": "hand",
       "price": 75,
       "compareAtPrice": null,
+      "choices": [],
       "includes": [],
       "volume": "500ml",
       "inStock": true,
@@ -57,6 +92,7 @@
       "category": "bundle",
       "price": 250,
       "compareAtPrice": 300,
+      "choices": [],
       "includes": [
         "jasmine and neroli bloom showergel",
         "amber and spiced oud showergel",
@@ -84,6 +120,7 @@
       "category": "shower",
       "price": 100,
       "compareAtPrice": null,
+      "choices": [],
       "includes": [],
       "volume": "1000ml",
       "inStock": true,
@@ -107,6 +144,7 @@
       "category": "shower",
       "price": 100,
       "compareAtPrice": null,
+      "choices": [],
       "includes": [],
       "volume": "1000ml",
       "inStock": true,
@@ -130,6 +168,7 @@
       "category": "shower",
       "price": 100,
       "compareAtPrice": null,
+      "choices": [],
       "includes": [],
       "volume": "1000 ml",
       "inStock": true,
@@ -153,6 +192,7 @@
       "category": "hand",
       "price": 75,
       "compareAtPrice": null,
+      "choices": [],
       "includes": [],
       "volume": "500ml",
       "inStock": true,
