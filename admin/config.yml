@@ -140,6 +140,7 @@ collections:
               - { label: Hand washes, value: hand }
               - { label: Bundles, value: bundle }
               - { label: Shampoos, value: shampoo }
+          - { name: callTelegram, label: Telegram username for order calls, widget: string, required: false, hint: "Your Telegram @username. With it, you get a free Telegram phone call for every new order. First open Telegram and send /start to @CallMeBot_txtbot once. Leave empty to turn calls off." }
           - { name: currency, label: Currency, widget: string, default: EGP }
           - { name: deliveryFee, label: Delivery fee, widget: number, value_type: int, min: 0, default: 0, hint: "0 = free delivery" }
           - { name: freeDeliveryOver, label: Free delivery for orders over, widget: number, value_type: int, min: 0, default: 0, hint: "0 = no free-delivery offer" }

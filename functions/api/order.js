@@ -173,6 +173,24 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
   }
 
+  // Phone call through Telegram (free CallMeBot service). Store setting: Telegram username for order calls.
+  const tgUser = String(settings.callTelegram || '').trim().replace(/^@?/, '@');
+  if (tgUser.length > 1) {
+    const itemsCount = lines.reduce((n, l) => n + l.qty, 0);
+    const say = `New ${settings.brand || 'Palma'} order. ${total > 0 ? total + ' pounds. ' : ''}${itemsCount} item${itemsCount === 1 ? '' : 's'}, from ${customer.name} in ${customer.city}.`;
+    const callUrl = `https://api.callmebot.com/start.php?source=web&user=${encodeURIComponent(tgUser)}&text=${encodeURIComponent(say)}&lang=en-US-Standard-B&rpt=2`;
+    let callResult = '';
+    try { const r = await fetch(callUrl); callResult = r.status + ' ' + (await r.text()).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 160); }
+    catch (e) { callResult = 'error ' + String(e).slice(0, 120); }
+    console.log('telegram call', order, callResult);
+    if (saved && savedKey) {
+      try {
+        const rec = await env.ORDERS.get(savedKey, 'json');
+        if (rec) { rec.call = callResult; await env.ORDERS.put(savedKey, JSON.stringify(rec), { metadata: { status: rec.status } }); }
+      } catch (e) { /* ignore */ }
+    }
+  }
+
   // 3) WhatsApp message (optional). If the order is already saved, a failed message does not fail the order.
   if (canWhatsApp) {
     try {
